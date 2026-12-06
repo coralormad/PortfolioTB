@@ -12,6 +12,11 @@
   box-shadow: var(--sombra-md);
   overflow: auto;
   overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.dialogo::-webkit-scrollbar {
+  display: none;
 }
 
 .dialogo[open] {
