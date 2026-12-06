@@ -15,6 +15,7 @@ import firebase from '../assets/tecnologias/firebase.svg'
 import threejs from '../assets/tecnologias/threejs.svg'
 import swagger from '../assets/tecnologias/swagger.svg'
 import claude from '../assets/tecnologias/claude.svg'
+import remotion from '../assets/tecnologias/remotion.svg'
 
 export type TechId =
   | 'javascript'
@@ -69,7 +70,7 @@ export const techs: Record<TechId, Tech> = {
   threejs: { nombre: 'Three.js', icono: threejs },
   swagger: { nombre: 'Swagger', icono: swagger },
   claudecode: { nombre: 'Claude Code', icono: claude },
-  remotion: { nombre: 'Remotion' },
+  remotion: { nombre: 'Remotion', icono: remotion },
 }
 
 export interface AreaTecnologica {
