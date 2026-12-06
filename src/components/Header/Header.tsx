@@ -8,6 +8,7 @@ import { useTema } from '../../hooks/useTema'
 
 const enlaces = [
   { href: '#inicio', texto: 'Inicio' },
+  { href: '#enfoque', texto: 'Enfoque' },
   { href: '#proyectos', texto: 'Proyectos' },
   { href: '#tecnologias', texto: 'Tecnologías' },
   { href: '#contacto', texto: 'Contacto' },
