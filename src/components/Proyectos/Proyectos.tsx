@@ -1,6 +1,7 @@
-import type { PointerEvent } from 'react'
+import { useState, type PointerEvent } from 'react'
 import { projects, type Project } from '../../data/projects'
 import Capsula from '../Capsula/Capsula'
+import ProyectoModal from './ProyectoModal'
 import styles from './Proyectos.module.css'
 
 function moverLuz(e: PointerEvent<HTMLElement>) {
@@ -16,7 +17,9 @@ function apagarLuz(e: PointerEvent<HTMLElement>) {
   e.currentTarget.style.removeProperty('--my')
 }
 
-function Tarjeta({ p }: { p: Project }) {
+const TECNOLOGIAS_VISIBLES = 4
+
+function Tarjeta({ p, abrir }: { p: Project; abrir: (p: Project) => void }) {
   return (
     <article
       className={`${styles.tarjeta} ${p.destacado ? styles.destacada : ''}`}
@@ -47,48 +50,19 @@ function Tarjeta({ p }: { p: Project }) {
         {p.destacado && p.lema && <p className={styles.lema}>{p.lema}</p>}
         <p className={styles.resumen}>{p.resumen}</p>
 
-        <details className={styles.reto}>
-          <summary>Reto y solución</summary>
-          <div className={styles.retoCuerpo}>
-            <h4>Reto</h4>
-            <p>{p.problema}</p>
-            <h4>Solución</h4>
-            <p>{p.solucion}</p>
-          </div>
-        </details>
-
         <ul className={styles.tecnologias} aria-label={`Tecnologías de ${p.titulo}`}>
-          {p.techs.map((id) => (
+          {p.techs.slice(0, TECNOLOGIAS_VISIBLES).map((id) => (
             <Capsula key={id} id={id} tamano="compacta" />
           ))}
+          {p.techs.length > TECNOLOGIAS_VISIBLES && (
+            <li className={styles.mas_techs}>+{p.techs.length - TECNOLOGIAS_VISIBLES}</li>
+          )}
         </ul>
 
-        <div className={styles.acciones}>
-          {p.enlace && (
-            <a
-              className={`btn ${styles.enlace}`}
-              href={p.enlace}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {p.textoEnlace}
-              <span className={styles.flecha} aria-hidden="true">→</span>
-            </a>
-          )}
-          {!p.enlace && (
-            <span className={styles.privado}>Código privado · proyecto con cliente</span>
-          )}
-          {p.demo && (
-            <a
-              className={`subrayado ${styles.demo}`}
-              href={p.demo}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Ver demo
-            </a>
-          )}
-        </div>
+        <button type="button" className={`btn ${styles.abrir}`} aria-label={`Ver proyecto ${p.titulo}`} onClick={() => abrir(p)}>
+          Ver proyecto
+          <span className={styles.flecha} aria-hidden="true">→</span>
+        </button>
       </div>
     </article>
   )
@@ -98,20 +72,23 @@ const destacados = projects.filter((p) => p.destacado)
 const resto = projects.filter((p) => !p.destacado)
 
 export default function Proyectos() {
+  const [abierto, setAbierto] = useState<Project | null>(null)
+
   return (
     <section className="seccion" id="proyectos">
       <h2>Proyectos</h2>
       <div className={styles.destacados}>
         {destacados.map((p) => (
-          <Tarjeta key={p.id} p={p} />
+          <Tarjeta key={p.id} p={p} abrir={setAbierto} />
         ))}
       </div>
       <h3 className={styles.mas}>Más proyectos</h3>
       <div className={styles.tarjetas}>
         {resto.map((p) => (
-          <Tarjeta key={p.id} p={p} />
+          <Tarjeta key={p.id} p={p} abrir={setAbierto} />
         ))}
       </div>
+      <ProyectoModal proyecto={abierto} alCerrar={() => setAbierto(null)} />
     </section>
   )
 }
