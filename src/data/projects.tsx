@@ -53,8 +53,9 @@ export const projects: Project[] = [
     enlace:
       'https://github.com/TheBridge-FullStackDeveloper/AprenTIC_FullStack_Web_Sevilla_P2_Grupo2',
     textoEnlace: 'Ver iPuente en GitHub',
+    demo: 'https://ipuente.vercel.app/',
     imagen: 'img/proyectos/ipuente.webp',
-    alt: 'Edificio 3D de iPuente con cinco plantas apiladas y la ficha de una sala con su precio y su reserva',
+    alt: 'Portada de iPuente: «Mira qué sala está libre en el plano y resérvala por horas», con el edificio 3D y sus salas libres y ocupadas',
     problema:
       'Quien quiere alquilar una sala lo hace a ciegas: no sabe cómo es, si cabe su gente ni si está libre. Y las empresas gestionan sus reservas a mano, con solapes y huecos perdidos.',
     solucion:
@@ -71,12 +72,13 @@ export const projects: Project[] = [
     descripcion:
       'Sistema de agentes con Claude Code que planifica y revisa el contenido de Instagram de un restaurante, con un único objetivo: traer gente al local.',
     techs: ['claudecode', 'react', 'typescript', 'remotion', 'git'],
+    demo: 'https://tabernaikiru.netlify.app/',
     imagen: 'img/proyectos/ikiru.webp',
-    alt: 'Logotipo de Ikiru junto a un móvil con la cuadrícula de publicaciones y el calendario semanal',
+    alt: 'Web de la Taberna Ikiru: «Pequeños, pero con carácter», con un mini bocata de cerdo asado y el botón Reservar',
     problema:
       'Un restaurante necesita publicar con constancia y con datos correctos, pero nadie tiene tiempo de pensar ganchos, guiones y calendario cada semana, ni de comprobar que el precio o el plato publicado son los de la carta.',
     solucion:
-      'Un orquestador reparte el trabajo entre agentes especializados (estratega, productor, revisor, analista…) que se pasan mensajes compactos. Ninguna pieza sale sin guion, sin contrastar los datos con la ficha del local y sin nota del 1 al 10. Los cambios de plan se registran el mismo día y los vídeos se montan con Remotion. El código es de un proyecto con cliente, por eso no tiene enlace público.',
+      'Un orquestador reparte el trabajo entre agentes especializados (estratega, productor, revisor, analista…) que se pasan mensajes compactos. Ninguna pieza sale sin guion, sin contrastar los datos con la ficha del local y sin nota del 1 al 10. Los cambios de plan se registran el mismo día los vídeos se montan con Remotion y otro grupo de agentes (referentes, análisis, diseño, maqueta, QA y revisión) trabaja la web de la taberna. El código es de un proyecto con cliente, por eso no tiene enlace público.',
   },
   {
     id: 'cleanops',
