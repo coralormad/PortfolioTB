@@ -78,10 +78,17 @@
 }
 
 .logo {
+  position: relative;
   color: var(--color-texto);
   text-shadow: var(--relieve-texto);
   font-weight: bold;
   text-decoration: none;
+}
+
+.logo::after {
+  content: "";
+  position: absolute;
+  inset: -14px -6px -11px;
 }
 
 .redes {
@@ -236,6 +243,7 @@
   color: var(--color-texto);
   text-shadow: var(--relieve-texto);
   text-decoration: none;
+  min-height: 44px;
   padding: 12px 8px;
   border-radius: 4px;
   transition:
