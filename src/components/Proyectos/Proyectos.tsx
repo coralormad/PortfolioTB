@@ -75,10 +75,21 @@ function Tarjeta({ p }: { p: Project }) {
               <span className={styles.flecha} aria-hidden="true">→</span>
             </a>
           )}
+          {!p.enlace && p.demo && (
+            <a
+              className={`btn ${styles.enlace}`}
+              href={p.demo}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {p.textoDemo ?? 'Ver la web'}
+              <span className={styles.flecha} aria-hidden="true">→</span>
+            </a>
+          )}
           {!p.enlace && (
             <span className={styles.privado}>Código privado · proyecto con cliente</span>
           )}
-          {p.demo && (
+          {p.enlace && p.demo && (
             <a
               className={`subrayado ${styles.demo}`}
               href={p.demo}
