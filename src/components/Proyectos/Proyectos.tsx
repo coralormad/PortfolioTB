@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { projects, type Project } from '../../data/projects'
+import { techs, type TechId } from '../../data/techs'
 import Capsula from '../Capsula/Capsula'
 import ProyectoModal from './ProyectoModal'
 import styles from './Proyectos.module.css'
@@ -19,15 +20,16 @@ function apagarLuz(e: PointerEvent<HTMLElement>) {
 
 const TECNOLOGIAS_VISIBLES = 4
 
-function Tarjeta({
-  p,
-  abrir,
-  orden,
-}: {
+interface TarjetaProps {
   p: Project
   abrir: (p: Project) => void
   orden: number
-}) {
+  techActiva: TechId | null
+  onTech: (id: TechId) => void
+}
+
+function Tarjeta({ p, abrir, orden, techActiva, onTech }: TarjetaProps) {
+  const atenuada = techActiva !== null && !p.techs.includes(techActiva)
   const ref = useRef<HTMLElement>(null)
   const [visible, setVisible] = useState(() => !('IntersectionObserver' in window))
 
@@ -51,12 +53,18 @@ function Tarjeta({
   return (
     <article
       ref={ref}
+      id={`proyecto-${p.id}`}
       style={{ '--retardo': `${(orden % 3) * 90}ms` } as React.CSSProperties}
       className={`${styles.tarjeta} ${p.destacado ? styles.destacada : ''} ${
         visible ? styles.aparece : styles.pendiente
-      }`}
+      } ${atenuada ? styles.atenuada : ''}`}
       onPointerMove={moverLuz}
       onPointerLeave={apagarLuz}
+      onClick={(e) => {
+        // Toda la tarjeta abre el popup, salvo los botones y enlaces propios (cápsulas de filtro, «Ver proyecto»)
+        if ((e.target as HTMLElement).closest('button, a')) return
+        abrir(p)
+      }}
     >
       {p.imagen ? (
         <div className={styles.portada}>
@@ -84,7 +92,13 @@ function Tarjeta({
 
         <ul className={styles.tecnologias} aria-label={`Tecnologías de ${p.titulo}`}>
           {p.techs.slice(0, TECNOLOGIAS_VISIBLES).map((id) => (
-            <Capsula key={id} id={id} tamano="compacta" />
+            <Capsula
+              key={id}
+              id={id}
+              tamano="compacta"
+              onClick={onTech}
+              pulsada={techActiva === id}
+            />
           ))}
           {p.techs.length > TECNOLOGIAS_VISIBLES && (
             <li className={styles.mas_techs}>+{p.techs.length - TECNOLOGIAS_VISIBLES}</li>
@@ -103,21 +117,38 @@ function Tarjeta({
 const destacados = projects.filter((p) => p.destacado)
 const resto = projects.filter((p) => !p.destacado)
 
-export default function Proyectos() {
+interface Props {
+  techActiva: TechId | null
+  onTech: (id: TechId) => void
+}
+
+export default function Proyectos({ techActiva, onTech }: Props) {
   const [abierto, setAbierto] = useState<Project | null>(null)
 
   return (
     <section className="seccion" id="proyectos">
       <h2>Proyectos</h2>
+      <p className={styles.pista} aria-live="polite">
+        {techActiva ? (
+          <>
+            Proyectos con <strong>{techs[techActiva].nombre}</strong> ·{' '}
+            <button type="button" className={styles.quitar} onClick={() => onTech(techActiva)}>
+              Quitar filtro
+            </button>
+          </>
+        ) : (
+          'Toca una tecnología de cualquier proyecto y verás dónde más la he usado.'
+        )}
+      </p>
       <div className={styles.destacados}>
         {destacados.map((p, i) => (
-          <Tarjeta key={p.id} p={p} abrir={setAbierto} orden={i} />
+          <Tarjeta key={p.id} p={p} abrir={setAbierto} orden={i} techActiva={techActiva} onTech={onTech} />
         ))}
       </div>
       <h3 className={styles.mas}>Más proyectos</h3>
       <div className={styles.tarjetas}>
         {resto.map((p, i) => (
-          <Tarjeta key={p.id} p={p} abrir={setAbierto} orden={i} />
+          <Tarjeta key={p.id} p={p} abrir={setAbierto} orden={i} techActiva={techActiva} onTech={onTech} />
         ))}
       </div>
       <ProyectoModal proyecto={abierto} alCerrar={() => setAbierto(null)} />

@@ -75,8 +75,100 @@
   padding-left: 10px;
 }
 
+/* Cápsula pulsable: el botón ocupa toda la cápsula */
+.interactiva {
+  padding: 0;
+  cursor: pointer;
+  transition:
+    border-color 160ms var(--curva),
+    box-shadow 160ms var(--curva),
+    background-color 160ms var(--curva),
+    opacity 200ms var(--curva),
+    transform 160ms var(--curva);
+}
+
+.interactiva:hover {
+  transform: translateY(-2px);
+}
+
+.interactiva:active {
+  transform: scale(0.97);
+}
+
+.boton {
+  display: flex;
+  align-items: center;
+  gap: inherit;
+  width: 100%;
+  padding: inherit;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: inherit;
+  cursor: inherit;
+  white-space: inherit;
+}
+
+.normal.interactiva .boton {
+  padding: 5px 14px 5px 5px;
+}
+
+.compacta.interactiva .boton {
+  padding: 4px 10px 4px 4px;
+}
+
+.interactiva:has(:focus-visible) {
+  outline: 2px solid var(--color-foco);
+  outline-offset: 2px;
+}
+
+.pulsada {
+  background: var(--activo-fondo);
+  border-color: var(--color-acento);
+  box-shadow: var(--halo);
+}
+
+.atenuada {
+  opacity: 0.38;
+}
+
+.cuenta {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  margin-left: auto;
+  padding: 0 6px;
+  font-size: 0.7rem;
+  font-weight: bold;
+  color: var(--color-etiqueta);
+  background: var(--etiqueta-fondo);
+  border-radius: var(--radio-pill);
+}
+
+.acierto {
+  background: rgba(var(--color-exito-rgb), 0.16);
+  border-color: var(--color-exito);
+}
+
+.fallo {
+  background: rgba(var(--color-error-rgb), 0.14);
+  border-color: var(--color-error);
+}
+
+.perdida {
+  border-style: dashed;
+  border-color: var(--color-exito);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .normal:hover .insignia img {
+    transform: none;
+  }
+
+  .interactiva:hover,
+  .interactiva:active {
     transform: none;
   }
 }

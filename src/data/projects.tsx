@@ -13,6 +13,7 @@ export interface Project {
   solucion: string
   resultado?: string
   demo?: string
+  textoDemo?: string // texto del botón cuando la web es el enlace principal (sin código público)
   imagen?: string // ruta dentro de public/, sin barra inicial
   alt?: string
   video?: string // ruta dentro de public/ (mp4); sin vídeo se enseña la captura
@@ -74,6 +75,7 @@ export const projects: Project[] = [
       'Sistema de agentes con Claude Code que planifica y revisa el contenido de Instagram de un restaurante, con un único objetivo: traer gente al local.',
     techs: ['claudecode', 'react', 'typescript', 'remotion', 'git'],
     demo: 'https://tabernaikiru.netlify.app/',
+    textoDemo: 'Ver la web de Ikiru',
     imagen: 'img/proyectos/ikiru.webp',
     alt: 'Web de la Taberna Ikiru: «Pequeños, pero con carácter», con un mini bocata de cerdo asado y el botón Reservar',
     problema:
