@@ -1,3 +1,5 @@
+import { useCallback, useState } from 'react'
+import type { TechId } from './data/techs'
 import Header from './components/Header/Header'
 import Inicio from './components/Inicio/Inicio'
 import Proyectos from './components/Proyectos/Proyectos'
@@ -9,6 +11,11 @@ import { useBotonesMagneticos } from './hooks/useBotonesMagneticos'
 
 function App() {
   useBotonesMagneticos()
+  const [techActiva, setTechActiva] = useState<TechId | null>(null)
+  const alternarTech = useCallback(
+    (id: TechId) => setTechActiva((actual) => (actual === id ? null : id)),
+    [],
+  )
 
   return (
     <>
@@ -16,8 +23,8 @@ function App() {
       <Header />
       <main>
         <Inicio />
-        <Proyectos />
-        <Tecnologias />
+        <Proyectos techActiva={techActiva} onTech={alternarTech} />
+        <Tecnologias techActiva={techActiva} onTech={alternarTech} />
         <Contacto />
       </main>
       <Pie />

@@ -352,3 +352,53 @@
   position: absolute;
   inset: 0 -8px -6px;
 }
+
+/* Conexión con las tecnologías */
+.pista {
+  min-height: 44px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: -8px 0 20px;
+  font-size: 0.9rem;
+  color: var(--color-icono);
+}
+
+.pista strong {
+  color: var(--color-etiqueta);
+}
+
+.quitar {
+  min-height: 44px;
+  padding: 0 8px;
+  font: inherit;
+  font-weight: bold;
+  color: var(--color-texto);
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  text-decoration-color: var(--color-acento);
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.quitar:focus-visible {
+  outline: 2px solid var(--color-foco);
+  outline-offset: 2px;
+}
+
+.tarjeta {
+  scroll-margin-top: 80px;
+}
+
+.atenuada {
+  opacity: 0.4;
+  transition: opacity 240ms var(--curva), transform var(--duracion) var(--curva), box-shadow var(--duracion) var(--curva);
+}
+
+.atenuada:hover,
+.atenuada:has(:focus-visible) {
+  opacity: 0.85;
+}

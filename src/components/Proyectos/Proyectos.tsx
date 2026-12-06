@@ -1,5 +1,6 @@
 import type { PointerEvent } from 'react'
 import { projects, type Project } from '../../data/projects'
+import { techs, type TechId } from '../../data/techs'
 import Capsula from '../Capsula/Capsula'
 import styles from './Proyectos.module.css'
 
@@ -16,10 +17,18 @@ function apagarLuz(e: PointerEvent<HTMLElement>) {
   e.currentTarget.style.removeProperty('--my')
 }
 
-function Tarjeta({ p }: { p: Project }) {
+interface TarjetaProps {
+  p: Project
+  techActiva: TechId | null
+  onTech: (id: TechId) => void
+}
+
+function Tarjeta({ p, techActiva, onTech }: TarjetaProps) {
+  const atenuada = techActiva !== null && !p.techs.includes(techActiva)
   return (
     <article
-      className={`${styles.tarjeta} ${p.destacado ? styles.destacada : ''}`}
+      id={`proyecto-${p.id}`}
+      className={`${styles.tarjeta} ${p.destacado ? styles.destacada : ''} ${atenuada ? styles.atenuada : ''}`}
       onPointerMove={moverLuz}
       onPointerLeave={apagarLuz}
     >
@@ -59,7 +68,13 @@ function Tarjeta({ p }: { p: Project }) {
 
         <ul className={styles.tecnologias} aria-label={`Tecnologías de ${p.titulo}`}>
           {p.techs.map((id) => (
-            <Capsula key={id} id={id} tamano="compacta" />
+            <Capsula
+              key={id}
+              id={id}
+              tamano="compacta"
+              onClick={onTech}
+              pulsada={techActiva === id}
+            />
           ))}
         </ul>
 
@@ -108,19 +123,36 @@ function Tarjeta({ p }: { p: Project }) {
 const destacados = projects.filter((p) => p.destacado)
 const resto = projects.filter((p) => !p.destacado)
 
-export default function Proyectos() {
+interface Props {
+  techActiva: TechId | null
+  onTech: (id: TechId) => void
+}
+
+export default function Proyectos({ techActiva, onTech }: Props) {
   return (
     <section className="seccion" id="proyectos">
       <h2>Proyectos</h2>
+      <p className={styles.pista} aria-live="polite">
+        {techActiva ? (
+          <>
+            Proyectos con <strong>{techs[techActiva].nombre}</strong> ·{' '}
+            <button type="button" className={styles.quitar} onClick={() => onTech(techActiva)}>
+              Quitar filtro
+            </button>
+          </>
+        ) : (
+          'Toca una tecnología de cualquier proyecto y verás dónde más la he usado.'
+        )}
+      </p>
       <div className={styles.destacados}>
         {destacados.map((p) => (
-          <Tarjeta key={p.id} p={p} />
+          <Tarjeta key={p.id} p={p} techActiva={techActiva} onTech={onTech} />
         ))}
       </div>
       <h3 className={styles.mas}>Más proyectos</h3>
       <div className={styles.tarjetas}>
         {resto.map((p) => (
-          <Tarjeta key={p.id} p={p} />
+          <Tarjeta key={p.id} p={p} techActiva={techActiva} onTech={onTech} />
         ))}
       </div>
     </section>
