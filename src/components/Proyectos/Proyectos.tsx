@@ -1,4 +1,4 @@
-import { useState, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { projects, type Project } from '../../data/projects'
 import Capsula from '../Capsula/Capsula'
 import ProyectoModal from './ProyectoModal'
@@ -19,10 +19,42 @@ function apagarLuz(e: PointerEvent<HTMLElement>) {
 
 const TECNOLOGIAS_VISIBLES = 4
 
-function Tarjeta({ p, abrir }: { p: Project; abrir: (p: Project) => void }) {
+function Tarjeta({
+  p,
+  abrir,
+  orden,
+}: {
+  p: Project
+  abrir: (p: Project) => void
+  orden: number
+}) {
+  const ref = useRef<HTMLElement>(null)
+  const [visible, setVisible] = useState(() => !('IntersectionObserver' in window))
+
+  // Aparece una sola vez, cuando entra en pantalla
+  useEffect(() => {
+    const el = ref.current
+    if (!el || !('IntersectionObserver' in window)) return
+    const observador = new IntersectionObserver(
+      ([entrada]) => {
+        if (entrada.isIntersecting) {
+          setVisible(true)
+          observador.disconnect()
+        }
+      },
+      { threshold: 0.12 },
+    )
+    observador.observe(el)
+    return () => observador.disconnect()
+  }, [])
+
   return (
     <article
-      className={`${styles.tarjeta} ${p.destacado ? styles.destacada : ''}`}
+      ref={ref}
+      style={{ '--retardo': `${(orden % 3) * 90}ms` } as React.CSSProperties}
+      className={`${styles.tarjeta} ${p.destacado ? styles.destacada : ''} ${
+        visible ? styles.aparece : styles.pendiente
+      }`}
       onPointerMove={moverLuz}
       onPointerLeave={apagarLuz}
     >
@@ -78,14 +110,14 @@ export default function Proyectos() {
     <section className="seccion" id="proyectos">
       <h2>Proyectos</h2>
       <div className={styles.destacados}>
-        {destacados.map((p) => (
-          <Tarjeta key={p.id} p={p} abrir={setAbierto} />
+        {destacados.map((p, i) => (
+          <Tarjeta key={p.id} p={p} abrir={setAbierto} orden={i} />
         ))}
       </div>
       <h3 className={styles.mas}>Más proyectos</h3>
       <div className={styles.tarjetas}>
-        {resto.map((p) => (
-          <Tarjeta key={p.id} p={p} abrir={setAbierto} />
+        {resto.map((p, i) => (
+          <Tarjeta key={p.id} p={p} abrir={setAbierto} orden={i} />
         ))}
       </div>
       <ProyectoModal proyecto={abierto} alCerrar={() => setAbierto(null)} />

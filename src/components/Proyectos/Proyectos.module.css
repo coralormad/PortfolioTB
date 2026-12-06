@@ -330,3 +330,29 @@
     min-height: 44px;
   }
 }
+
+/* ——— Aparición: de abajo a arriba mientras se desvanece ——— */
+.pendiente {
+  opacity: 0;
+}
+
+.aparece {
+  animation: sube 640ms var(--curva) var(--retardo, 0ms) backwards;
+}
+
+@keyframes sube {
+  from {
+    opacity: 0;
+    transform: translateY(48px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pendiente {
+    opacity: 1;
+  }
+
+  .aparece {
+    animation: none;
+  }
+}
