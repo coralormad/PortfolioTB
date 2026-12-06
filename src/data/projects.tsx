@@ -25,7 +25,7 @@ export const projects: Project[] = [
     titulo: 'LOOPSTOCK',
     tipo: 'Inventario fullstack · en pareja',
     resumen:
-      'Gestión de inventario para una tienda de equipos DJ: productos, proveedores, movimientos de stock, importación por CSV y estadísticas. API REST con JWT y roles, documentada con Swagger y desplegada en Render.',
+      'Inventario para una tienda de equipos DJ: productos, proveedores, movimientos de stock, importación CSV y estadísticas. API con JWT y roles, desplegada en Render.',
     descripcion:
       'Aplicación web cliente-servidor para gestionar el inventario de una tienda de equipos DJ y producción musical, desarrollada en pareja.',
     techs: ['nodejs', 'express', 'mongodb', 'javascript', 'swagger', 'git'],
@@ -85,7 +85,7 @@ export const projects: Project[] = [
     titulo: 'CleanOps',
     tipo: 'PWA fullstack',
     resumen:
-      'App para empresas de limpieza con varios centros: fichaje geolocalizado (o con foto sin conexión), horarios y aviso del material que falta. La gerencia controla la asistencia y compara proveedores.',
+      'App para empresas de limpieza: fichaje geolocalizado, horarios y aviso del material que falta. La gerencia controla la asistencia y compara proveedores.',
     descripcion:
       'PWA fullstack para la gestión de servicios de limpieza, desarrollada en solitario.',
     techs: ['react', 'typescript', 'vite', 'tailwind', 'supabase', 'postgresql', 'git'],
@@ -104,7 +104,7 @@ export const projects: Project[] = [
     titulo: '2Tattoo',
     tipo: 'Proyecto de fin de grado',
     resumen:
-      'Web para que un tatuador exponga sus flashes y organice su agenda en un solo lugar. El cliente elige un diseño, consulta las fechas libres y lo reserva como cita.',
+      'Web para que un tatuador exponga sus flashes y organice su agenda. El cliente elige un diseño, consulta las fechas libres y lo reserva como cita.',
     descripcion:
       'Proyecto de fin de grado dedicado a la exposición y gestión de flashes de tatuajes. Organiza las citas con el tatuador para facilitar la agilización de su agenda.',
     techs: ['php', 'javascript', 'git'],
@@ -144,7 +144,7 @@ export const projects: Project[] = [
     titulo: 'Reservas API',
     tipo: 'API REST · PHP 8.3',
     resumen:
-      'API REST en PHP nativo para gestionar reservas de alojamiento, con interfaz en JavaScript que filtra, crea y cancela sin recargar. Cada cambio de estado y su historial se guardan en una misma transacción, con tests unitarios y de integración.',
+      'API REST en PHP nativo para reservas de alojamiento, con interfaz en JavaScript. Cada cambio de estado se guarda con su historial en una transacción, con tests.',
     descripcion:
       'API REST de reservas de alojamiento desarrollada como prueba técnica para un proceso de selección.',
     techs: ['php', 'javascript', 'git'],
