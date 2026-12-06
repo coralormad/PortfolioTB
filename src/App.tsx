@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react'
 import type { TechId } from './data/techs'
 import Header from './components/Header/Header'
 import Inicio from './components/Inicio/Inicio'
+import Enfoque from './components/Enfoque/Enfoque'
 import Proyectos from './components/Proyectos/Proyectos'
 import Tecnologias from './components/Tecnologias/Tecnologias'
 import Fondo from './components/Fondo/Fondo'
@@ -23,6 +24,7 @@ function App() {
       <Header />
       <main>
         <Inicio />
+        <Enfoque />
         <Proyectos techActiva={techActiva} onTech={alternarTech} />
         <Tecnologias techActiva={techActiva} onTech={alternarTech} />
         <Contacto />

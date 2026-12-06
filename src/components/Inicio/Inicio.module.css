@@ -58,8 +58,12 @@
 }
 
 .bio {
-  max-width: 52ch;
-  line-height: 1.55;
+  max-width: 56ch;
+  line-height: 1.6;
+}
+
+.bio + .bio {
+  margin-top: 10px;
 }
 
 .bio mark {
