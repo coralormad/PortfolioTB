@@ -27,6 +27,13 @@ export type TechId =
   | 'chartjs'
   | 'dynamics365'
   | 'powerplatform'
+  | 'express'
+  | 'mongodb'
+  | 'firebase'
+  | 'threejs'
+  | 'swagger'
+  | 'claudecode'
+  | 'remotion'
 
 export interface Tech {
   nombre: string
@@ -50,6 +57,13 @@ export const techs: Record<TechId, Tech> = {
   chartjs: { nombre: 'Chart.js' },
   dynamics365: { nombre: 'Dynamics 365' },
   powerplatform: { nombre: 'Power Platform' },
+  express: { nombre: 'Express' },
+  mongodb: { nombre: 'MongoDB' },
+  firebase: { nombre: 'Firebase' },
+  threejs: { nombre: 'Three.js' },
+  swagger: { nombre: 'Swagger' },
+  claudecode: { nombre: 'Claude Code' },
+  remotion: { nombre: 'Remotion' },
 }
 
 export interface AreaTecnologica {
