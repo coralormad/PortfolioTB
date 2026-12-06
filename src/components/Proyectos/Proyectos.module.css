@@ -131,10 +131,10 @@
   line-height: 1.55;
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 5;
-  line-clamp: 5;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
   overflow: hidden;
-  min-height: calc(1.55em * 5);
+  min-height: calc(1.55em * 4);
 }
 
 .reto {
@@ -271,4 +271,84 @@
     flex: 0 1 330px;
     max-width: 330px;
   }
+}
+
+.privado {
+  font-size: 0.85rem;
+  color: var(--color-texto-suave, var(--color-texto));
+  opacity: 0.8;
+}
+
+/* ——— Proyectos destacados ——— */
+.destacados {
+  display: grid;
+  gap: 24px;
+  margin-bottom: 40px;
+}
+
+.mas {
+  margin-bottom: 20px;
+  font-size: 1rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-etiqueta);
+}
+
+.destacada {
+  box-shadow: var(--sombra-md), 0 0 0 1px rgba(var(--color-acento-rgb), 0.35);
+}
+
+.destacada .cuerpo h3 {
+  font-size: 1.6rem;
+}
+
+.destacada .resumen {
+  -webkit-line-clamp: unset;
+  line-clamp: unset;
+  min-height: 0;
+}
+
+.insignia {
+  align-self: center;
+  font-size: 0.7rem;
+  font-weight: bold;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-sobre-acento);
+  background: var(--color-acento);
+  border-radius: var(--radio-pill);
+  padding: 3px 10px;
+}
+
+.lema {
+  text-align: center;
+  font-weight: bold;
+  line-height: 1.4;
+}
+
+@media (min-width: 600px) {
+  .destacados {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .destacada {
+    max-width: none;
+  }
+}
+
+@media (min-width: 1000px) {
+  .destacados {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ——— Objetivos táctiles de 44 px sin cambiar el aspecto ——— */
+.demo {
+  position: relative;
+}
+
+.demo::after {
+  content: "";
+  position: absolute;
+  inset: 0 -8px -6px;
 }
