@@ -1,7 +1,8 @@
-import type { PointerEvent } from 'react'
+import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { projects, type Project } from '../../data/projects'
 import { techs, type TechId } from '../../data/techs'
 import Capsula from '../Capsula/Capsula'
+import ProyectoModal from './ProyectoModal'
 import styles from './Proyectos.module.css'
 
 function moverLuz(e: PointerEvent<HTMLElement>) {
@@ -17,18 +18,46 @@ function apagarLuz(e: PointerEvent<HTMLElement>) {
   e.currentTarget.style.removeProperty('--my')
 }
 
+const TECNOLOGIAS_VISIBLES = 4
+
 interface TarjetaProps {
   p: Project
+  abrir: (p: Project) => void
+  orden: number
   techActiva: TechId | null
   onTech: (id: TechId) => void
 }
 
-function Tarjeta({ p, techActiva, onTech }: TarjetaProps) {
+function Tarjeta({ p, abrir, orden, techActiva, onTech }: TarjetaProps) {
   const atenuada = techActiva !== null && !p.techs.includes(techActiva)
+  const ref = useRef<HTMLElement>(null)
+  const [visible, setVisible] = useState(() => !('IntersectionObserver' in window))
+
+  // Aparece una sola vez, cuando entra en pantalla
+  useEffect(() => {
+    const el = ref.current
+    if (!el || !('IntersectionObserver' in window)) return
+    const observador = new IntersectionObserver(
+      ([entrada]) => {
+        if (entrada.isIntersecting) {
+          setVisible(true)
+          observador.disconnect()
+        }
+      },
+      { threshold: 0.12 },
+    )
+    observador.observe(el)
+    return () => observador.disconnect()
+  }, [])
+
   return (
     <article
+      ref={ref}
       id={`proyecto-${p.id}`}
-      className={`${styles.tarjeta} ${p.destacado ? styles.destacada : ''} ${atenuada ? styles.atenuada : ''}`}
+      style={{ '--retardo': `${(orden % 3) * 90}ms` } as React.CSSProperties}
+      className={`${styles.tarjeta} ${p.destacado ? styles.destacada : ''} ${
+        visible ? styles.aparece : styles.pendiente
+      } ${atenuada ? styles.atenuada : ''}`}
       onPointerMove={moverLuz}
       onPointerLeave={apagarLuz}
     >
@@ -56,18 +85,8 @@ function Tarjeta({ p, techActiva, onTech }: TarjetaProps) {
         {p.destacado && p.lema && <p className={styles.lema}>{p.lema}</p>}
         <p className={styles.resumen}>{p.resumen}</p>
 
-        <details className={styles.reto}>
-          <summary>Reto y solución</summary>
-          <div className={styles.retoCuerpo}>
-            <h4>Reto</h4>
-            <p>{p.problema}</p>
-            <h4>Solución</h4>
-            <p>{p.solucion}</p>
-          </div>
-        </details>
-
         <ul className={styles.tecnologias} aria-label={`Tecnologías de ${p.titulo}`}>
-          {p.techs.map((id) => (
+          {p.techs.slice(0, TECNOLOGIAS_VISIBLES).map((id) => (
             <Capsula
               key={id}
               id={id}
@@ -76,45 +95,15 @@ function Tarjeta({ p, techActiva, onTech }: TarjetaProps) {
               pulsada={techActiva === id}
             />
           ))}
+          {p.techs.length > TECNOLOGIAS_VISIBLES && (
+            <li className={styles.mas_techs}>+{p.techs.length - TECNOLOGIAS_VISIBLES}</li>
+          )}
         </ul>
 
-        <div className={styles.acciones}>
-          {p.enlace && (
-            <a
-              className={`btn ${styles.enlace}`}
-              href={p.enlace}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {p.textoEnlace}
-              <span className={styles.flecha} aria-hidden="true">→</span>
-            </a>
-          )}
-          {!p.enlace && p.demo && (
-            <a
-              className={`btn ${styles.enlace}`}
-              href={p.demo}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {p.textoDemo ?? 'Ver la web'}
-              <span className={styles.flecha} aria-hidden="true">→</span>
-            </a>
-          )}
-          {!p.enlace && (
-            <span className={styles.privado}>Código privado · proyecto con cliente</span>
-          )}
-          {p.enlace && p.demo && (
-            <a
-              className={`subrayado ${styles.demo}`}
-              href={p.demo}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Ver demo
-            </a>
-          )}
-        </div>
+        <button type="button" className={`btn ${styles.abrir}`} aria-label={`Ver proyecto ${p.titulo}`} onClick={() => abrir(p)}>
+          Ver proyecto
+          <span className={styles.flecha} aria-hidden="true">→</span>
+        </button>
       </div>
     </article>
   )
@@ -129,6 +118,8 @@ interface Props {
 }
 
 export default function Proyectos({ techActiva, onTech }: Props) {
+  const [abierto, setAbierto] = useState<Project | null>(null)
+
   return (
     <section className="seccion" id="proyectos">
       <h2>Proyectos</h2>
@@ -145,16 +136,17 @@ export default function Proyectos({ techActiva, onTech }: Props) {
         )}
       </p>
       <div className={styles.destacados}>
-        {destacados.map((p) => (
-          <Tarjeta key={p.id} p={p} techActiva={techActiva} onTech={onTech} />
+        {destacados.map((p, i) => (
+          <Tarjeta key={p.id} p={p} abrir={setAbierto} orden={i} techActiva={techActiva} onTech={onTech} />
         ))}
       </div>
       <h3 className={styles.mas}>Más proyectos</h3>
       <div className={styles.tarjetas}>
-        {resto.map((p) => (
-          <Tarjeta key={p.id} p={p} techActiva={techActiva} onTech={onTech} />
+        {resto.map((p, i) => (
+          <Tarjeta key={p.id} p={p} abrir={setAbierto} orden={i} techActiva={techActiva} onTech={onTech} />
         ))}
       </div>
+      <ProyectoModal proyecto={abierto} alCerrar={() => setAbierto(null)} />
     </section>
   )
 }

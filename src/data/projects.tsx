@@ -16,6 +16,7 @@ export interface Project {
   textoDemo?: string // texto del botón cuando la web es el enlace principal (sin código público)
   imagen?: string // ruta dentro de public/, sin barra inicial
   alt?: string
+  video?: string // ruta dentro de public/ (mp4); sin vídeo se enseña la captura
   destacado?: boolean // se muestra grande y al principio
   lema?: string // frase corta bajo el título de los destacados
 }
