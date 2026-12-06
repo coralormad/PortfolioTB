@@ -406,3 +406,8 @@
 .atenuada:has(:focus-visible) {
   opacity: 0.85;
 }
+
+/* Toda la tarjeta abre el popup */
+.tarjeta {
+  cursor: pointer;
+}

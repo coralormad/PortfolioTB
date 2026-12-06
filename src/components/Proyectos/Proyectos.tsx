@@ -60,6 +60,11 @@ function Tarjeta({ p, abrir, orden, techActiva, onTech }: TarjetaProps) {
       } ${atenuada ? styles.atenuada : ''}`}
       onPointerMove={moverLuz}
       onPointerLeave={apagarLuz}
+      onClick={(e) => {
+        // Toda la tarjeta abre el popup, salvo los botones y enlaces propios (cápsulas de filtro, «Ver proyecto»)
+        if ((e.target as HTMLElement).closest('button, a')) return
+        abrir(p)
+      }}
     >
       {p.imagen ? (
         <div className={styles.portada}>
