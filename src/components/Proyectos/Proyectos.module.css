@@ -537,3 +537,9 @@
     animation: none;
   }
 }
+
+
+/* Toda la tarjeta abre el popup */
+.tarjeta {
+  cursor: pointer;
+}

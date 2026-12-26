@@ -75,6 +75,22 @@
   padding-left: 10px;
 }
 
+/* Resultado en el juego «¿Con qué se hizo?» */
+.pulsable.acierto {
+  background: rgba(var(--color-exito-rgb), 0.16);
+  border-color: var(--color-exito);
+}
+
+.pulsable.fallo {
+  background: rgba(var(--color-error-rgb), 0.14);
+  border-color: var(--color-error);
+}
+
+.pulsable.perdida {
+  border-style: dashed;
+  border-color: var(--color-exito);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .normal:hover .insignia img {
     transform: none;

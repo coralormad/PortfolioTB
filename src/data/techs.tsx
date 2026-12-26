@@ -81,9 +81,15 @@ export interface AreaTecnologica {
 }
 
 export const areas: AreaTecnologica[] = [
-  { titulo: 'Backend y datos', techs: ['nodejs', 'postgresql', 'supabase', 'php'], foco: true },
+  {
+    titulo: 'Backend y datos',
+    techs: ['nodejs', 'express', 'postgresql', 'supabase', 'mongodb', 'firebase', 'php'],
+    foco: true,
+  },
   { titulo: 'Lenguajes', techs: ['typescript', 'javascript'] },
   { titulo: 'Frontend', techs: ['react', 'vite', 'tailwind'] },
+  { titulo: 'Visual y datos', techs: ['threejs', 'leaflet', 'chartjs', 'remotion'] },
+  { titulo: 'APIs e IA', techs: ['swagger', 'tmdb', 'claudecode'] },
   { titulo: 'Herramientas y nube', techs: ['git', 'azure'] },
   { titulo: 'En formación', techs: ['dynamics365', 'powerplatform'], formacion: true },
 ]

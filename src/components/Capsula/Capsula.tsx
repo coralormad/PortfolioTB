@@ -8,9 +8,11 @@ interface Props {
   contador?: number
   etiqueta?: string
   onPulsar?: (id: TechId) => void
+  /** Resultado en el juego «¿Con qué se hizo?». */
+  estado?: 'acierto' | 'fallo' | 'perdida'
 }
 
-export default function Capsula({ id, tamano = 'normal', activa = false, contador, etiqueta, onPulsar }: Props) {
+export default function Capsula({ id, tamano = 'normal', activa = false, contador, etiqueta, onPulsar, estado }: Props) {
   const { nombre, icono } = techs[id]
   const clases = `${styles.capsula} ${styles[tamano]} ${icono ? '' : styles.sinIcono}`
 
@@ -36,7 +38,7 @@ export default function Capsula({ id, tamano = 'normal', activa = false, contado
     <li className={styles.envoltorio}>
       <button
         type="button"
-        className={`${clases} ${styles.pulsable} ${activa ? styles.activa : ''}`}
+        className={`${clases} ${styles.pulsable} ${activa ? styles.activa : ''} ${estado ? styles[estado] : ''}`}
         aria-pressed={activa}
         aria-label={etiqueta}
         data-tech={id}

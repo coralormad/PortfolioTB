@@ -118,10 +118,20 @@ export default function ProyectoModal({ proyecto, alCerrar }: Props) {
                   {proyecto.textoEnlace} <span aria-hidden="true">→</span>
                 </a>
               )}
+              {!proyecto.enlace && proyecto.demo && (
+                <a
+                  className="btn"
+                  href={proyecto.demo}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {proyecto.textoDemo ?? 'Ver la web'} <span aria-hidden="true">→</span>
+                </a>
+              )}
               {!proyecto.enlace && (
                 <span className={styles.privado}>Código privado · proyecto con cliente</span>
               )}
-              {proyecto.demo && (
+              {proyecto.enlace && proyecto.demo && (
                 <a
                   className={`subrayado ${styles.demo}`}
                   href={proyecto.demo}

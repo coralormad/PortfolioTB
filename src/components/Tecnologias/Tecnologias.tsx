@@ -1,6 +1,7 @@
 import { areas, techs, type TechId } from '../../data/techs'
 import { projects } from '../../data/projects'
 import Capsula from '../Capsula/Capsula'
+import Juego from './Juego'
 import styles from './Tecnologias.module.css'
 
 interface Props {
@@ -52,6 +53,8 @@ export default function Tecnologias({ tech, onElegir }: Props) {
           </div>
         ))}
       </div>
+
+      <Juego />
     </section>
   )
 }
