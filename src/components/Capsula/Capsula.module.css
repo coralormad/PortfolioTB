@@ -80,3 +80,67 @@
     transform: none;
   }
 }
+
+.envoltorio {
+  display: flex;
+}
+
+.pulsable {
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+  min-height: 32px;
+}
+
+.pulsable.normal {
+  font-size: 0.9rem;
+  min-height: 40px;
+}
+
+.pulsable.compacta {
+  font-size: 0.8rem;
+  transition:
+    border-color 160ms var(--curva),
+    box-shadow 160ms var(--curva),
+    background 160ms var(--curva);
+}
+
+.pulsable.compacta:hover {
+  border-color: rgba(var(--color-acento-rgb), 0.9);
+  box-shadow: 0 0 0 3px rgba(var(--color-acento-rgb), 0.22);
+}
+
+.pulsable:focus-visible {
+  outline: 2px solid var(--color-foco);
+  outline-offset: 2px;
+}
+
+.pulsable:active {
+  transform: scale(0.97);
+}
+
+.activa,
+.activa.compacta {
+  border-color: var(--color-acento);
+  background: rgba(var(--color-acento-rgb), 0.16);
+  box-shadow: var(--halo);
+}
+
+.contador {
+  margin-left: auto;
+  padding-left: 4px;
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+
+.activa .contador {
+  color: var(--color-etiqueta);
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulsable:active {
+    transform: none;
+  }
+}

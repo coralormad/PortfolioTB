@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react'
 import styles from './Fondo.module.css'
+import { constelaciones } from '../../data/constelaciones'
+import { useInclinacion } from '../../hooks/useInclinacion'
 
 type Capa = {
   prof: number
@@ -30,6 +32,9 @@ const MARGEN = 60
 const RADIO_CURSOR = 170
 const INTENSIDAD = 1.6
 const INACTIVIDAD_MS = 2500
+/** Píxeles que se mueve la capa más cercana con la inclinación máxima */
+const RECORRIDO_INCLINACION = 70
+const ANCHO_MOVIL = 700
 
 function leerRgb(variable: string, porDefecto: string) {
   const valor = getComputedStyle(document.documentElement).getPropertyValue(variable).trim()
@@ -38,6 +43,7 @@ function leerRgb(variable: string, porDefecto: string) {
 
 export default function Fondo() {
   const ref = useRef<HTMLCanvasElement>(null)
+  const inclinacion = useInclinacion()
 
   useEffect(() => {
     const canvas = ref.current
@@ -69,10 +75,11 @@ export default function Fondo() {
       sy: window.innerHeight * 0.4,
       ultimoMov: -Infinity,
     }
+    const giro = { x: 0, y: 0 }
 
-    const envolver = (v: number, max: number) => {
-      const total = max + MARGEN * 2
-      return (((v + MARGEN) % total) + total) % total - MARGEN
+    const envolver = (v: number, max: number, margen = MARGEN) => {
+      const total = max + margen * 2
+      return (((v + margen) % total) + total) % total - margen
     }
 
     const crearNodos = () => {
@@ -91,6 +98,43 @@ export default function Fondo() {
             r: capa.radio[0] + Math.random() * (capa.radio[1] - capa.radio[0]),
           })
         }
+      })
+    }
+
+    const dibujarConstelaciones = (t: number, moverX: number, moverY: number, scroll: number) => {
+      const movil = ancho < ANCHO_MOVIL
+      const base = movil ? 150 : 210
+
+      constelaciones.forEach((figura, f) => {
+        const centro = movil ? figura.movil : figura.escritorio
+        if (!centro) return
+
+        const capa = CAPAS[figura.capa]
+        const lado = base * figura.escala
+        const cx = envolver(centro[0] * ancho + moverX * capa.prof, ancho, lado)
+        const cy = envolver(centro[1] * alto + moverY * capa.prof - scroll * 0.2 * capa.prof, alto, lado)
+        const puntos = figura.estrellas.map(([x, y]) => [cx + x * lado, cy + y * lado])
+
+        ctx.strokeStyle = `rgba(${color.enlace}, ${capa.alfa * 0.7})`
+        ctx.beginPath()
+        for (const [a, b] of figura.lineas) {
+          ctx.moveTo(puntos[a][0], puntos[a][1])
+          ctx.lineTo(puntos[b][0], puntos[b][1])
+        }
+        ctx.stroke()
+
+        puntos.forEach(([x, y], i) => {
+          const brillo = 0.8 + 0.2 * Math.sin(t * 0.0015 + f * 2 + i * 1.7)
+          const radio = capa.radio[1] * 1.15
+          ctx.fillStyle = `rgba(${color.enlace}, ${capa.alfa * 0.3 * brillo})`
+          ctx.beginPath()
+          ctx.arc(x, y, radio * 2.6, 0, Math.PI * 2)
+          ctx.fill()
+          ctx.fillStyle = `rgba(${color.enlace}, ${Math.min(1, (capa.alfa + 0.35) * brillo)})`
+          ctx.beginPath()
+          ctx.arc(x, y, radio, 0, Math.PI * 2)
+          ctx.fill()
+        })
       })
     }
 
@@ -117,14 +161,19 @@ export default function Fondo() {
       ctx.fillStyle = luz
       ctx.fillRect(0, 0, ancho, alto)
 
-      const desplX = (raton.sx - ancho / 2) / ancho
-      const desplY = (raton.sy - alto / 2) / alto
+      const objetivoGiro = reducir.matches ? { x: 0, y: 0 } : inclinacion.current
+      const suavizadoGiro = Math.min(1, dt * 0.008)
+      giro.x += (objetivoGiro.x - giro.x) * suavizadoGiro
+      giro.y += (objetivoGiro.y - giro.y) * suavizadoGiro
+
+      const moverX = giro.x * RECORRIDO_INCLINACION - ((raton.sx - ancho / 2) / ancho) * 28
+      const moverY = giro.y * RECORRIDO_INCLINACION - ((raton.sy - alto / 2) / alto) * 28
       const scroll = window.scrollY
 
       const posiciones = nodos.map((n) => {
         const capa = CAPAS[n.c]
-        let x = envolver(n.x - desplX * 28 * capa.prof, ancho)
-        let y = envolver(n.y - scroll * 0.2 * capa.prof - desplY * 28 * capa.prof, alto)
+        let x = envolver(n.x + moverX * capa.prof, ancho)
+        let y = envolver(n.y + moverY * capa.prof - scroll * 0.2 * capa.prof, alto)
         if (n.c > 0) {
           const dx = raton.sx - x
           const dy = raton.sy - y
@@ -173,6 +222,8 @@ export default function Fondo() {
         ctx.arc(p.x, p.y, p.n.r, 0, Math.PI * 2)
         ctx.fill()
       }
+
+      dibujarConstelaciones(t, moverX, moverY, scroll)
     }
 
     const bucle = (t: number) => {
@@ -195,12 +246,14 @@ export default function Fondo() {
 
     const redimensionar = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      const anchoAnterior = ancho
       ancho = window.innerWidth
       alto = window.innerHeight
       canvas.width = Math.round(ancho * dpr)
       canvas.height = Math.round(alto * dpr)
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-      crearNodos()
+      // En el móvil la barra del navegador cambia el alto al hacer scroll: ahí se conservan los nodos
+      if (ancho !== anchoAnterior) crearNodos()
       if (reducir.matches) dibujar(0, 0)
     }
 
@@ -236,7 +289,7 @@ export default function Fondo() {
       window.removeEventListener('scroll', alHacerScroll)
       reducir.removeEventListener('change', arrancar)
     }
-  }, [])
+  }, [inclinacion])
 
   return <canvas className={styles.fondo} ref={ref} aria-hidden="true" />
 }

@@ -52,7 +52,8 @@
   padding: 0;
 }
 
-.area li {
+.area li,
+.area li > button {
   width: auto;
 }
 
@@ -60,7 +61,13 @@
   grid-column: 1 / -1;
 }
 
-.formacion li {
+.formacion li > button {
   background: transparent;
   border: 1px dashed var(--borde-discontinuo);
+}
+
+.ayuda {
+  margin: -12px 0 20px;
+  font-size: 0.9rem;
+  opacity: 0.8;
 }
