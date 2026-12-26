@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { projects, type Project } from '../../data/projects'
-import { todasLasTechs } from '../../data/conexiones'
-import type { TechId } from '../../data/techs'
+import { techs, type TechId } from '../../data/techs'
 import Capsula from '../Capsula/Capsula'
 import styles from './Juego.module.css'
 
+const todasLasTechs = Object.keys(techs) as TechId[]
 const OPCIONES_POR_RONDA = 12
 const PUNTOS_MAXIMOS = projects.reduce((suma, p) => suma + p.techs.length, 0)
 
@@ -91,8 +91,9 @@ function Ronda({ p, numero, total, onSiguiente }: RondaProps) {
           <Capsula
             key={id}
             id={id}
-            onClick={alternar}
-            pulsada={marcadas.has(id)}
+            onPulsar={alternar}
+            activa={marcadas.has(id)}
+            etiqueta={techs[id].nombre}
             estado={estadoDe(id)}
           />
         ))}

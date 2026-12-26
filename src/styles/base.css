@@ -129,3 +129,20 @@ img {
   outline-offset: 4px;
   border-radius: 2px;
 }
+
+.cambiando-tema::view-transition-old(root),
+.cambiando-tema::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+.cambiando-tema::view-transition-new(root) {
+  -webkit-mask-image: linear-gradient(to bottom left, #000 42%, transparent 58%);
+  mask-image: linear-gradient(to bottom left, #000 42%, transparent 58%);
+  -webkit-mask-size: 300% 300%;
+  mask-size: 300% 300%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: 0% 100%;
+  mask-position: 0% 100%;
+}

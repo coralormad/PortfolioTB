@@ -1,22 +1,20 @@
-import { memo } from 'react'
 import { techs, type TechId } from '../../data/techs'
 import styles from './Capsula.module.css'
 
 interface Props {
   id: TechId
   tamano?: 'normal' | 'compacta'
-  /** Si se pasa, la cápsula es un botón. */
-  onClick?: (id: TechId) => void
-  pulsada?: boolean
-  atenuada?: boolean
-  /** Número de proyectos que usan la tecnología. */
-  cuenta?: number
-  /** Resultado en el juego. */
+  activa?: boolean
+  contador?: number
+  etiqueta?: string
+  onPulsar?: (id: TechId) => void
+  /** Resultado en el juego «¿Con qué se hizo?». */
   estado?: 'acierto' | 'fallo' | 'perdida'
 }
 
-function Capsula({ id, tamano = 'normal', onClick, pulsada, atenuada, cuenta, estado }: Props) {
+export default function Capsula({ id, tamano = 'normal', activa = false, contador, etiqueta, onPulsar, estado }: Props) {
   const { nombre, icono } = techs[id]
+  const clases = `${styles.capsula} ${styles[tamano]} ${icono ? '' : styles.sinIcono}`
 
   const contenido = (
     <>
@@ -26,35 +24,28 @@ function Capsula({ id, tamano = 'normal', onClick, pulsada, atenuada, cuenta, es
         </span>
       )}
       {nombre}
-      {cuenta ? (
-        <span className={styles.cuenta} aria-label={`${cuenta} proyectos`}>
-          {cuenta}
+      {contador !== undefined && (
+        <span className={styles.contador} aria-hidden="true">
+          {contador}
         </span>
-      ) : null}
+      )}
     </>
   )
 
-  const clases = [
-    styles.capsula,
-    styles[tamano],
-    icono ? '' : styles.sinIcono,
-    onClick ? styles.interactiva : '',
-    pulsada ? styles.pulsada : '',
-    atenuada ? styles.atenuada : '',
-    estado ? styles[estado] : '',
-  ].join(' ')
+  if (!onPulsar) return <li className={clases}>{contenido}</li>
 
   return (
-    <li className={clases}>
-      {onClick ? (
-        <button type="button" className={styles.boton} aria-pressed={pulsada} onClick={() => onClick(id)}>
-          {contenido}
-        </button>
-      ) : (
-        contenido
-      )}
+    <li className={styles.envoltorio}>
+      <button
+        type="button"
+        className={`${clases} ${styles.pulsable} ${activa ? styles.activa : ''} ${estado ? styles[estado] : ''}`}
+        aria-pressed={activa}
+        aria-label={etiqueta}
+        data-tech={id}
+        onClick={() => onPulsar(id)}
+      >
+        {contenido}
+      </button>
     </li>
   )
 }
-
-export default memo(Capsula)

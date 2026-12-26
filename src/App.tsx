@@ -1,5 +1,3 @@
-import { useCallback, useState } from 'react'
-import type { TechId } from './data/techs'
 import Header from './components/Header/Header'
 import Inicio from './components/Inicio/Inicio'
 import Enfoque from './components/Enfoque/Enfoque'
@@ -9,14 +7,11 @@ import Fondo from './components/Fondo/Fondo'
 import Contacto from './components/Contacto/Contacto'
 import Pie from './components/Pie/Pie'
 import { useBotonesMagneticos } from './hooks/useBotonesMagneticos'
+import { useFiltroTech } from './hooks/useFiltroTech'
 
 function App() {
   useBotonesMagneticos()
-  const [techActiva, setTechActiva] = useState<TechId | null>(null)
-  const alternarTech = useCallback(
-    (id: TechId) => setTechActiva((actual) => (actual === id ? null : id)),
-    [],
-  )
+  const { tech, alternar, elegir } = useFiltroTech()
 
   return (
     <>
@@ -25,8 +20,8 @@ function App() {
       <main>
         <Inicio />
         <Enfoque />
-        <Proyectos techActiva={techActiva} onTech={alternarTech} />
-        <Tecnologias techActiva={techActiva} onTech={alternarTech} />
+        <Proyectos tech={tech} onAlternar={alternar} onQuitar={() => elegir(null)} />
+        <Tecnologias tech={tech} onElegir={elegir} />
         <Contacto />
       </main>
       <Pie />

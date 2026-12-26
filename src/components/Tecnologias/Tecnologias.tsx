@@ -1,20 +1,31 @@
 import { areas, techs, type TechId } from '../../data/techs'
-import { proyectosPorTech, usosDe } from '../../data/conexiones'
+import { projects } from '../../data/projects'
 import Capsula from '../Capsula/Capsula'
 import Juego from './Juego'
 import styles from './Tecnologias.module.css'
 
 interface Props {
-  techActiva: TechId | null
-  onTech: (id: TechId) => void
+  tech: TechId | null
+  onElegir: (id: TechId | null) => void
 }
 
-export default function Tecnologias({ techActiva, onTech }: Props) {
-  const conectados = techActiva ? (proyectosPorTech.get(techActiva) ?? []) : []
+const contar = (id: TechId) => projects.filter((p) => p.techs.includes(id)).length
+
+export default function Tecnologias({ tech, onElegir }: Props) {
+  const pulsar = (id: TechId) => {
+    if (tech === id) {
+      onElegir(null)
+      return
+    }
+    onElegir(id)
+    const reducir = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    document.getElementById('proyectos')?.scrollIntoView({ behavior: reducir ? 'auto' : 'smooth' })
+  }
 
   return (
     <section className="seccion" id="tecnologias">
       <h2>Tecnologías</h2>
+      <p className={styles.ayuda}>Pulsa una tecnología para ver los proyectos que la usan.</p>
       <div className={styles.areas}>
         {areas.map((area) => (
           <div
@@ -27,45 +38,20 @@ export default function Tecnologias({ techActiva, onTech }: Props) {
             </h3>
             <ul className={styles.stack}>
               {area.techs.map((id) => {
-                const usos = usosDe(id)
+                const n = contar(id)
                 return (
                   <Capsula
                     key={id}
                     id={id}
-                    cuenta={usos}
-                    onClick={usos ? onTech : undefined}
-                    pulsada={techActiva === id}
-                    atenuada={techActiva !== null && techActiva !== id}
+                    activa={tech === id}
+                    etiqueta={`Ver proyectos con ${techs[id].nombre}: ${n === 0 ? 'ninguno publicado' : n === 1 ? '1 proyecto' : `${n} proyectos`}`}
+                    onPulsar={pulsar}
                   />
                 )
               })}
             </ul>
           </div>
         ))}
-      </div>
-
-      <div className={styles.conexion} aria-live="polite">
-        {techActiva ? (
-          <>
-            <p className={styles.conexionTitulo}>
-              <strong>{techs[techActiva].nombre}</strong> está en {conectados.length}{' '}
-              {conectados.length === 1 ? 'proyecto' : 'proyectos'}
-            </p>
-            <ul className={styles.enlaces}>
-              {conectados.map((p) => (
-                <li key={p.id}>
-                  <a className={styles.enlaceProyecto} href={`#proyecto-${p.id}`}>
-                    {p.titulo} <span aria-hidden="true">→</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </>
-        ) : (
-          <p className={styles.conexionTitulo}>
-            El número de cada tecnología son los proyectos donde la he usado. Tócala y te llevo a ellos.
-          </p>
-        )}
       </div>
 
       <Juego />
