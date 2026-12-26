@@ -9,6 +9,13 @@ import supabase from '../assets/tecnologias/supabase.svg'
 import php from '../assets/tecnologias/php.svg'
 import git from '../assets/tecnologias/git.svg'
 import azure from '../assets/tecnologias/azure.svg'
+import express from '../assets/tecnologias/express.svg'
+import mongodb from '../assets/tecnologias/mongodb.svg'
+import firebase from '../assets/tecnologias/firebase.svg'
+import threejs from '../assets/tecnologias/threejs.svg'
+import swagger from '../assets/tecnologias/swagger.svg'
+import claude from '../assets/tecnologias/claude.svg'
+import remotion from '../assets/tecnologias/remotion.svg'
 
 export type TechId =
   | 'javascript'
@@ -27,6 +34,13 @@ export type TechId =
   | 'chartjs'
   | 'dynamics365'
   | 'powerplatform'
+  | 'express'
+  | 'mongodb'
+  | 'firebase'
+  | 'threejs'
+  | 'swagger'
+  | 'claudecode'
+  | 'remotion'
 
 export interface Tech {
   nombre: string
@@ -50,6 +64,13 @@ export const techs: Record<TechId, Tech> = {
   chartjs: { nombre: 'Chart.js' },
   dynamics365: { nombre: 'Dynamics 365' },
   powerplatform: { nombre: 'Power Platform' },
+  express: { nombre: 'Express', icono: express },
+  mongodb: { nombre: 'MongoDB', icono: mongodb },
+  firebase: { nombre: 'Firebase', icono: firebase },
+  threejs: { nombre: 'Three.js', icono: threejs },
+  swagger: { nombre: 'Swagger', icono: swagger },
+  claudecode: { nombre: 'Claude Code', icono: claude },
+  remotion: { nombre: 'Remotion', icono: remotion },
 }
 
 export interface AreaTecnologica {

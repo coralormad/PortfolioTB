@@ -1,8 +1,9 @@
-import { useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
-import { projects } from '../../data/projects'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
+import { projects, type Project } from '../../data/projects'
 import { techs, type TechId } from '../../data/techs'
 import { useLenguajesRepo } from '../../hooks/useLenguajesRepo'
 import Capsula from '../Capsula/Capsula'
+import ProyectoModal from './ProyectoModal'
 import styles from './Proyectos.module.css'
 
 interface Props {
@@ -74,7 +75,106 @@ function textoEstado(tech: TechId | null, coinciden: string[]) {
   return `${nombre}: ${coinciden.length === 1 ? '1 proyecto' : `${coinciden.length} proyectos`} (${titulos}).`
 }
 
+const TECNOLOGIAS_VISIBLES = 4
+
+function Tarjeta({
+  p,
+  abrir,
+  orden,
+  tech,
+  coincide,
+  onAlternar,
+}: {
+  p: Project
+  abrir: (p: Project) => void
+  orden: number
+  tech: TechId | null
+  coincide: boolean | null
+  onAlternar: (id: TechId) => void
+}) {
+  const ref = useRef<HTMLElement>(null)
+  const [visible, setVisible] = useState(() => !('IntersectionObserver' in window))
+
+  // Aparece una sola vez, cuando entra en pantalla
+  useEffect(() => {
+    const el = ref.current
+    if (!el || !('IntersectionObserver' in window)) return
+    const observador = new IntersectionObserver(
+      ([entrada]) => {
+        if (entrada.isIntersecting) {
+          setVisible(true)
+          observador.disconnect()
+        }
+      },
+      { threshold: 0.12 },
+    )
+    observador.observe(el)
+    return () => observador.disconnect()
+  }, [])
+
+  return (
+    <article
+      ref={ref}
+      data-tarjeta={p.id}
+      data-coincide={coincide ?? undefined}
+      style={{ '--retardo': `${(orden % 3) * 90}ms` } as React.CSSProperties}
+      className={`${styles.tarjeta} ${p.destacado ? styles.destacada : ''} ${
+        visible ? styles.aparece : styles.pendiente
+      } ${coincide === false ? styles.atenuada : ''} ${coincide ? styles.iluminada : ''}`}
+      onPointerMove={moverLuz}
+      onPointerLeave={apagarLuz}
+    >
+      {p.imagen ? (
+        <div className={styles.portada}>
+          <img
+            src={`${import.meta.env.BASE_URL}${p.imagen}`}
+            alt={p.alt ?? ''}
+            width={1200}
+            height={750}
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+      ) : (
+        <div className={`${styles.portada} ${styles.sinImagen}`} aria-hidden="true">
+          <span>{p.titulo}</span>
+        </div>
+      )}
+
+      <div className={styles.cuerpo}>
+        {p.destacado && <span className={styles.insignia}>Destacado</span>}
+        <h3>{p.titulo}</h3>
+        <span className={styles.tipo}>{p.tipo}</span>
+        {p.destacado && p.lema && <p className={styles.lema}>{p.lema}</p>}
+        <p className={styles.resumen}>{p.resumen}</p>
+
+        <ul className={styles.tecnologias} aria-label={`Tecnologías de ${p.titulo}`}>
+          {p.techs.slice(0, TECNOLOGIAS_VISIBLES).map((id) => (
+            <Capsula
+              key={id}
+              id={id}
+              tamano="compacta"
+              activa={tech === id}
+              etiqueta={`Filtrar proyectos por ${techs[id].nombre}`}
+              onPulsar={onAlternar}
+            />
+          ))}
+          {p.techs.length > TECNOLOGIAS_VISIBLES && (
+            <li className={styles.mas_techs}>+{p.techs.length - TECNOLOGIAS_VISIBLES}</li>
+          )}
+        </ul>
+
+        <button type="button" className={`btn ${styles.abrir}`} aria-label={`Ver proyecto ${p.titulo}`} onClick={() => abrir(p)}>
+          Ver proyecto
+          <span className={styles.flecha} aria-hidden="true">→</span>
+        </button>
+      </div>
+    </article>
+  )
+}
+
 export default function Proyectos({ tech, onAlternar, onQuitar }: Props) {
+  const [abierto, setAbierto] = useState<Project | null>(null)
   const escena = useRef<HTMLDivElement>(null)
   const [lineas, setLineas] = useState<Linea[]>([])
   const coinciden = tech ? projects.filter((p) => p.techs.includes(tech)).map((p) => p.id) : []
@@ -99,14 +199,8 @@ export default function Proyectos({ tech, onAlternar, onQuitar }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tech, coinciden.join(','), porProyecto])
 
+  const posicionesRef = useRef<Map<string, { x: number; y: number }>>(new Map())
 
-  const tarjetasRef = useRef<HTMLDivElement>(null)
-  const rectsRef = useRef<Map<string, DOMRect>>(new Map())
-
-  // Importante: este efecto se declara ANTES del desplazamiento magnético de
-  // abajo. Así, cuando ambos corren en el mismo commit (al cambiar de
-  // tecnología), las líneas miden la posición final real de cada tarjeta
-  // antes de que el otro efecto aplique su transform temporal para el vuelo.
   useLayoutEffect(() => {
     const contenedor = escena.current
     if (!contenedor || !tech) {
@@ -170,21 +264,22 @@ export default function Proyectos({ tech, onAlternar, onQuitar }: Props) {
   }, [tech, porProyecto])
 
   useLayoutEffect(() => {
-    const contenedor = tarjetasRef.current
+    const contenedor = escena.current
     if (!contenedor) return
     const reducir = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const anteriores = rectsRef.current
-    const siguientes = new Map<string, DOMRect>()
+    const anteriores = posicionesRef.current
+    const siguientes = new Map<string, { x: number; y: number }>()
 
     contenedor.querySelectorAll<HTMLElement>('[data-tarjeta]').forEach((nodo) => {
       const id = nodo.dataset.tarjeta as string
-      const actual = nodo.getBoundingClientRect()
+      // Relativa a la escena, para que el scroll entre dos filtros no cuente como movimiento
+      const actual = posicionEnLayout(nodo, contenedor)
       siguientes.set(id, actual)
 
       const previo = anteriores.get(id)
       if (previo && !reducir) {
-        const dx = previo.left - actual.left
-        const dy = previo.top - actual.top
+        const dx = previo.x - actual.x
+        const dy = previo.y - actual.y
         if (Math.abs(dx) > 1 || Math.abs(dy) > 1) {
           // Desplazamiento magnético: la tarjeta "vuela" a su sitio con un
           // ligero rebote, como si la atrajera un imán, y al encajar
@@ -205,8 +300,24 @@ export default function Proyectos({ tech, onAlternar, onQuitar }: Props) {
       }
     })
 
-    rectsRef.current = siguientes
+    posicionesRef.current = siguientes
   }, [ordenados])
+
+  // Cada grupo conserva su sitio; el filtro ordena las coincidencias dentro de él
+  const destacados = ordenados.filter((p) => p.destacado)
+  const resto = ordenados.filter((p) => !p.destacado)
+
+  const pintar = (p: Project, i: number) => (
+    <Tarjeta
+      key={p.id}
+      p={p}
+      abrir={setAbierto}
+      orden={i}
+      tech={tech}
+      coincide={tech && coinciden.length > 0 ? coinciden.includes(p.id) : null}
+      onAlternar={onAlternar}
+    />
+  )
 
   return (
     <section className="seccion" id="proyectos">
@@ -270,90 +381,13 @@ export default function Proyectos({ tech, onAlternar, onQuitar }: Props) {
           </div>
         )}
 
-        <div className={styles.tarjetas} ref={tarjetasRef}>
-          {ordenados.map((p) => {
-            const coincide = tech && coinciden.length > 0 ? coinciden.includes(p.id) : null
-            return (
-              <article
-                key={p.id}
-                data-tarjeta={p.id}
-                className={`${styles.tarjeta} ${coincide === false ? styles.atenuada : ''} ${coincide ? styles.iluminada : ''}`}
-                data-coincide={coincide ?? undefined}
-                onPointerMove={moverLuz}
-                onPointerLeave={apagarLuz}
-              >
-                {p.imagen ? (
-                  <div className={styles.portada}>
-                    <img
-                      src={`${import.meta.env.BASE_URL}${p.imagen}`}
-                      alt={p.alt ?? ''}
-                      width={1200}
-                      height={750}
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </div>
-                ) : (
-                  <div className={`${styles.portada} ${styles.sinImagen}`} aria-hidden="true">
-                    <span>{p.titulo}</span>
-                  </div>
-                )}
-
-                <div className={styles.cuerpo}>
-                  <h3>{p.titulo}</h3>
-                  <span className={styles.tipo}>{p.tipo}</span>
-                  <p className={styles.resumen}>{p.resumen}</p>
-
-                  <details className={styles.reto}>
-                    <summary>Reto y solución</summary>
-                    <div className={styles.retoCuerpo}>
-                      <h4>Reto</h4>
-                      <p>{p.problema}</p>
-                      <h4>Solución</h4>
-                      <p>{p.solucion}</p>
-                    </div>
-                  </details>
-
-                  <ul className={styles.tecnologias} aria-label={`Tecnologías de ${p.titulo}`}>
-                    {p.techs.map((id) => (
-                      <Capsula
-                        key={id}
-                        id={id}
-                        tamano="compacta"
-                        activa={tech === id}
-                        etiqueta={`Filtrar proyectos por ${techs[id].nombre}`}
-                        onPulsar={onAlternar}
-                      />
-                    ))}
-                  </ul>
-
-                  <div className={styles.acciones}>
-                    <a
-                      className={`btn ${styles.enlace}`}
-                      href={p.enlace}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {p.textoEnlace}
-                      <span className={styles.flecha} aria-hidden="true">→</span>
-                    </a>
-                    {p.demo && (
-                      <a
-                        className={`subrayado ${styles.demo}`}
-                        href={p.demo}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        Ver demo
-                      </a>
-                    )}
-                  </div>
-                </div>
-              </article>
-            )
-          })}
+        <div>
+          <div className={styles.destacados}>{destacados.map(pintar)}</div>
+          <h3 className={styles.mas}>Más proyectos</h3>
+          <div className={styles.tarjetas}>{resto.map(pintar)}</div>
         </div>
       </div>
+      <ProyectoModal proyecto={abierto} alCerrar={() => setAbierto(null)} />
     </section>
   )
 }

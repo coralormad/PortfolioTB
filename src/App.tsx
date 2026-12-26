@@ -1,5 +1,6 @@
 import Header from './components/Header/Header'
 import Inicio from './components/Inicio/Inicio'
+import Enfoque from './components/Enfoque/Enfoque'
 import Proyectos from './components/Proyectos/Proyectos'
 import Tecnologias from './components/Tecnologias/Tecnologias'
 import Fondo from './components/Fondo/Fondo'
@@ -18,6 +19,7 @@ function App() {
       <Header />
       <main>
         <Inicio />
+        <Enfoque />
         <Proyectos tech={tech} onAlternar={alternar} onQuitar={() => elegir(null)} />
         <Tecnologias tech={tech} onElegir={elegir} />
         <Contacto />

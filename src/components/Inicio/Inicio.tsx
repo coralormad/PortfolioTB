@@ -14,16 +14,20 @@ export default function Inicio() {
           <h1 className={styles.nombre}>Coral de Pablos</h1>
           <p className={styles.rol}>Desarrolladora Full Stack con foco en backend</p>
           <p className={styles.bio}>
-            Me gusta pensar <mark>cómo se estructuran los datos, quién puede ver qué</mark> y por qué algo
-            falla cuando no debería. Trabajo con Node.js, TypeScript y PostgreSQL, y me formo en
-            Dynamics 365 y Power Platform.
+            Diseño <mark>soluciones a medida para cualquier negocio</mark>: desde una API y su base
+            de datos hasta la interfaz que usa tu equipo. Me gusta pensar cómo se estructuran los
+            datos, quién puede ver qué y por qué algo falla cuando no debería.
+          </p>
+          <p className={styles.bio}>
+            Trabajo con Node.js, TypeScript, PostgreSQL y React, incorporo IA en mi flujo de
+            trabajo y me formo en Dynamics 365 y Power Platform para automatizar procesos.
           </p>
           <div className={styles.acciones}>
-            <a className="btn" href="#proyectos">
-              Ver proyectos <span aria-hidden="true">→</span>
+            <a className="btn" href="#contacto">
+              Cuéntame tu proyecto <span aria-hidden="true">→</span>
             </a>
-            <a className={`btn ${styles.secundario}`} href="#contacto">
-              Escríbeme
+            <a className={`btn ${styles.secundario}`} href="#enfoque">
+              Cómo trabajo
             </a>
           </div>
         </div>

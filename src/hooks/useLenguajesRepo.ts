@@ -38,7 +38,7 @@ export function useLenguajesRepo() {
     Promise.all(
       projects.map(async (p) => {
         if (cache[p.id] !== undefined) return [p.id, cache[p.id]] as const
-        const repo = repoDeEnlace(p.enlace)
+        const repo = p.enlace ? repoDeEnlace(p.enlace) : null
         if (!repo) return [p.id, null] as const
         try {
           const res = await fetch(`https://api.github.com/repos/${repo}/languages`)
