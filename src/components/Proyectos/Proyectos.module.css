@@ -1,4 +1,6 @@
 .tarjetas {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   gap: 24px;
@@ -217,12 +219,16 @@
 
 /* ——— Proyectos destacados ——— */
 .destacados {
+  position: relative;
+  z-index: 1;
   display: grid;
   gap: 24px;
   margin-bottom: 40px;
 }
 
 .mas {
+  position: relative;
+  z-index: 1;
   margin-bottom: 20px;
   font-size: 1rem;
   letter-spacing: 0.08em;
@@ -329,6 +335,181 @@
     margin-top: 0;
     min-height: 44px;
   }
+}
+
+/* ——— Filtro por tecnología ——— */
+.escena {
+  position: relative;
+  display: grid;
+  gap: 20px;
+}
+
+.lineas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  /* Por detrás de las tarjetas: las líneas a "Más proyectos" cruzan los destacados */
+  z-index: 0;
+}
+
+.lineas path {
+  fill: none;
+  stroke: rgb(var(--color-acento-rgb));
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 4px rgba(var(--color-acento-rgb), 0.8));
+  transition: stroke-width 0.4s ease;
+}
+
+.lineas circle {
+  fill: var(--color-acento);
+  filter: drop-shadow(0 0 5px rgba(var(--color-acento-rgb), 0.9));
+}
+
+.trazo {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: trazar 520ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
+}
+
+@keyframes trazar {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Etiquetas de % flotando junto al nodo de llegada de cada línea */
+.etiquetasLineas {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.etiquetaLinea {
+  position: absolute;
+  transform: translate(-50%, -130%);
+  padding: 2px 8px;
+  border-radius: var(--radio-pill);
+  background: var(--panel-fondo-fuerte);
+  border: 1px solid rgba(var(--color-acento-rgb), 0.5);
+  color: var(--color-acento);
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+  backdrop-filter: blur(4px);
+  box-shadow: 0 0 10px rgba(var(--color-acento-rgb), 0.35);
+  animation: aparecerEtiqueta 320ms ease 420ms backwards;
+}
+
+@keyframes aparecerEtiqueta {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -110%);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -130%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .etiquetaLinea {
+    animation: none;
+  }
+}
+
+.filtro {
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+}
+
+.techsFiltro {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  list-style: none;
+}
+
+.techsFiltro li,
+.tecnologias li {
+  position: relative;
+  z-index: 6;
+}
+
+.estadoFiltro {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 4px 16px;
+  min-height: 1.6em;
+  font-size: 0.9rem;
+}
+
+.quitar {
+  border: 0;
+  background-color: transparent;
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+  padding-top: 0;
+}
+
+.vacio {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  padding: 20px;
+  border: 1px dashed var(--borde-discontinuo);
+  border-radius: var(--radio-md);
+  background: var(--panel-fondo);
+}
+
+.vacio h3 {
+  font-size: 1.1rem;
+}
+
+.vacio p {
+  max-width: 60ch;
+  font-size: 0.92rem;
+}
+
+.atenuada {
+  opacity: 0.32;
+  filter: saturate(0.4);
+}
+
+.atenuada:hover,
+.atenuada:has(:focus-visible) {
+  opacity: 0.75;
+}
+
+.iluminada {
+  box-shadow: var(--halo), var(--sombra-md);
+}
+
+.tarjeta {
+  transition:
+    transform var(--duracion) var(--curva),
+    box-shadow var(--duracion) var(--curva),
+    opacity var(--duracion) var(--curva),
+    filter var(--duracion) var(--curva);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trazo {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Pulso de halo al encajar tras un reordenamiento magnético */
+.imantada {
+  box-shadow: var(--halo);
 }
 
 /* ——— Aparición: de abajo a arriba mientras se desvanece ——— */

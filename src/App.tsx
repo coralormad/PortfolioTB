@@ -7,9 +7,11 @@ import Fondo from './components/Fondo/Fondo'
 import Contacto from './components/Contacto/Contacto'
 import Pie from './components/Pie/Pie'
 import { useBotonesMagneticos } from './hooks/useBotonesMagneticos'
+import { useFiltroTech } from './hooks/useFiltroTech'
 
 function App() {
   useBotonesMagneticos()
+  const { tech, alternar, elegir } = useFiltroTech()
 
   return (
     <>
@@ -18,8 +20,8 @@ function App() {
       <main>
         <Inicio />
         <Enfoque />
-        <Proyectos />
-        <Tecnologias />
+        <Proyectos tech={tech} onAlternar={alternar} onQuitar={() => elegir(null)} />
+        <Tecnologias tech={tech} onElegir={elegir} />
         <Contacto />
       </main>
       <Pie />
