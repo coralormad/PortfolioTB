@@ -79,12 +79,32 @@ export default function ProyectoModal({ proyecto, alCerrar }: Props) {
                   aria-label={`Vídeo de ${proyecto.titulo}`}
                 />
               ) : proyecto.imagen ? (
-                <img
-                  src={`${base}${proyecto.imagen}`}
-                  alt={proyecto.alt ?? ''}
-                  width={1200}
-                  height={750}
-                />
+                proyecto.demo ? (
+                  <a
+                    className={styles.visitar}
+                    href={proyecto.demo}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Visitar la web de ${proyecto.titulo}`}
+                  >
+                    <img
+                      src={`${base}${proyecto.imagen}`}
+                      alt={proyecto.alt ?? ''}
+                      width={1200}
+                      height={750}
+                    />
+                    <span className={styles.aviso} aria-hidden="true">
+                      Visitar web ↗
+                    </span>
+                  </a>
+                ) : (
+                  <img
+                    src={`${base}${proyecto.imagen}`}
+                    alt={proyecto.alt ?? ''}
+                    width={1200}
+                    height={750}
+                  />
+                )
               ) : (
                 <span className={styles.sinImagen}>{proyecto.titulo}</span>
               )}
@@ -118,28 +138,8 @@ export default function ProyectoModal({ proyecto, alCerrar }: Props) {
                   {proyecto.textoEnlace} <span aria-hidden="true">→</span>
                 </a>
               )}
-              {!proyecto.enlace && proyecto.demo && (
-                <a
-                  className="btn"
-                  href={proyecto.demo}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {proyecto.textoDemo ?? 'Ver la web'} <span aria-hidden="true">→</span>
-                </a>
-              )}
               {!proyecto.enlace && (
                 <span className={styles.privado}>Código privado · proyecto con cliente</span>
-              )}
-              {proyecto.enlace && proyecto.demo && (
-                <a
-                  className={`subrayado ${styles.demo}`}
-                  href={proyecto.demo}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Ver demo
-                </a>
               )}
             </div>
           </div>
